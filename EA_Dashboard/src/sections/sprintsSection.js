@@ -976,6 +976,7 @@ export function renderSprintTicketCreateRow() {
     <label>Title<input class="field-input" name="title" type="text" placeholder="Title" /></label>
     <label>Story Points<input class="field-input" name="storyPoints" type="number" min="0" step="0.5" placeholder="0" /></label>
     <label>Notes<input class="field-input" name="notes" type="text" placeholder="Notes" /></label>
+    <label class="ticket-bug-flag ticket-create-row__bug"><input type="checkbox" name="isBug" value="1" /> É bug</label>
     <div class="ticket-create-row__link"><span>Link</span><button class="button button--secondary button--sm" type="button" data-action="set-ticket-link" title="Set ticket link" aria-label="Set ticket link">${icon('link')}</button><input name="jiraUrl" type="hidden" value="" /><p class="sprint-link-hint" data-link-preview="jiraUrl">Sem link</p></div>
     <div class="ticket-create-row__actions">
       <button class="button button--sm" type="button" data-action="remove-ticket-link-row" title="Delete ticket" aria-label="Delete ticket">${icon('remove')}</button>
