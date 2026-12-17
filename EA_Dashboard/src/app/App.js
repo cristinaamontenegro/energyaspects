@@ -1960,6 +1960,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
       const mainJiraUrl = normalizeUrl(String(formData.get('jiraUrl') || ''));
       const mainStoryPoints = normalizeStoryPoints(mainStoryPointsInput instanceof HTMLInputElement ? mainStoryPointsInput.value : '');
       const notes = mainNotesInput instanceof HTMLInputElement ? String(mainNotesInput.value || '').trim() : '';
+      const mainIsBug = formData.get('mainIsBug') === '1';
 
       const oldTicketById = new Map(
         sprint.tickets
@@ -1975,6 +1976,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
           jiraUrl: mainJiraUrl,
           storyPoints: mainStoryPoints,
           notes,
+          isBug: mainIsBug,
           existingTicketId: String(ticket?.id || '').trim(),
         },
       ];
@@ -1986,6 +1988,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
         const urlInput = row.querySelector('input[name="jiraUrl"]');
         const storyPointsInput = row.querySelector('input[name="storyPoints"]');
         const notesInput = row.querySelector('input[name="notes"]');
+        const isBugInput = row.querySelector('input[name="isBug"]');
         const extraId = idInput instanceof HTMLInputElement ? String(idInput.value || '').trim() : '';
         if (!extraId || extraId === jiraId) return;
         const extraNotes = notesInput instanceof HTMLInputElement ? String(notesInput.value || '').trim() : '';
@@ -2001,6 +2004,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
           jiraUrl: urlInput instanceof HTMLInputElement ? normalizeUrl(String(urlInput.value || '')) : '',
           storyPoints: normalizeStoryPoints(storyPointsInput instanceof HTMLInputElement ? storyPointsInput.value : ''),
           notes: extraNotes,
+          isBug: isBugInput instanceof HTMLInputElement && isBugInput.checked,
           existingTicketId,
         });
       });
@@ -2023,6 +2027,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
           storyPoints: row.storyPoints,
           priority: desiredPriority,
           status: desiredStatus,
+          isBug: row.isBug,
         };
       });
 

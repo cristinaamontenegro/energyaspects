@@ -617,7 +617,7 @@ function renderSprintTicket(sprintIndex, ticketIndex, ticket, sprintMembers, uiS
   const ticketLabel = String(ticket.jiraId || ticket.title || '').trim() || 'No ticket';
   const ticketKey = ticketLabel.match(/[A-Z][A-Z0-9]+-\d+/)?.[0] || 'Ticket';
   const storyPointsLabel = formatStoryPointsDisplay(ticket.storyPoints);
-  const ticketNotes = String(ticket.notes || ticket.desc || ticket.description || '').trim();
+  const ticketNotes = getTicketNoteText(ticket);
   const hasNotes = ticketNotes.length > 0;
   const indexLabel = `${ticketIndex + 1}->`;
 
@@ -629,6 +629,11 @@ function renderSprintTicket(sprintIndex, ticketIndex, ticket, sprintMembers, uiS
       ${hasNotes?`<p class="sprint-ticket-note-preview">${escapeHtml(ticketNotes)}</p>`:''}
     </article>
   `;
+}
+
+function getTicketNoteText(ticket) {
+  const note = String(ticket?.notes || ticket?.desc || ticket?.description || '').trim();
+  return ticket?.isBug === true && /^BUG Ticket$/i.test(note) ? '' : note;
 }
 
 function renderSprintEpicCard(sprintIndex, assignee, group, sprintMembers, uiState) {
@@ -864,36 +869,48 @@ export function renderGlobalTicketEditModal(sprintIndex, ticketIndex, ticket, sp
       const relatedUrl = String(relatedTicket?.jiraUrl || '').trim();
       return `
         <div class="ticket-link-row" data-ticket-link-row>
-          <div class="inline-link-field inline-link-field--with-delete">
-            <input class="field-input" name="jiraId" type="text" value="${escapeHtml(String(relatedTicket?.jiraId || relatedTicket?.title || ''))}" placeholder="DP-9999" />
-            <button class="button button--secondary button--sm" type="button" data-action="set-ticket-link">Link</button>
-            <button class="btn-icon" type="button" data-action="remove-ticket-link-row" title="Delete ticket">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 6l-1.4 14H6.4L5 6M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-            </button>
+          <div class="ticket-edit-related-field ticket-edit-related-field--id">
+            <label>Ticket ID</label>
+            <div class="inline-link-field inline-link-field--with-delete">
+              <input class="field-input" name="jiraId" type="text" value="${escapeHtml(String(relatedTicket?.jiraId || relatedTicket?.title || ''))}" placeholder="DP-9999" />
+              <button class="button button--secondary button--sm" type="button" data-action="set-ticket-link">Link</button>
+              <button class="btn-icon" type="button" data-action="remove-ticket-link-row" title="Delete ticket" aria-label="Delete ticket">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 6l-1.4 14H6.4L5 6M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+              </button>
+            </div>
           </div>
           <input name="existingTicketIndex" type="hidden" value="${escapeHtml(String(relatedTicketIndex))}" />
           <input name="existingTicketId" type="hidden" value="${escapeHtml(String(relatedTicket?.id || ''))}" />
           <input name="jiraUrl" type="hidden" value="${escapeHtml(relatedUrl)}" />
-          <input class="field-input" name="storyPoints" type="number" min="0" step="0.5" value="${escapeHtml(String(relatedTicket?.storyPoints ?? ''))}" placeholder="Story points" />
-          <input class="field-input" name="notes" type="text" value="${escapeHtml(String(relatedTicket?.notes || relatedTicket?.desc || ''))}" placeholder="Notes" />
+          <div class="ticket-edit-secondary-grid">
+            <label class="ticket-edit-related-field ticket-edit-related-field--points">Story Points<input class="field-input" name="storyPoints" type="number" min="0" step="0.5" value="${escapeHtml(String(relatedTicket?.storyPoints ?? ''))}" placeholder="0" /></label>
+            <label class="ticket-edit-related-field ticket-edit-related-field--notes">Notes<input class="field-input" name="notes" type="text" value="${escapeHtml(getTicketNoteText(relatedTicket))}" placeholder="Add a note (optional)" /></label>
+            <label class="ticket-bug-flag ticket-create-row__bug"><input type="checkbox" name="isBug" value="1" ${relatedTicket?.isBug === true ? 'checked' : ''} /> É bug</label>
+          </div>
           <p class="sprint-link-hint" data-link-preview="jiraUrl">${escapeHtml(relatedUrl || 'Sem link')}</p>
         </div>
       `;
     }).join('')
     : `
       <div class="ticket-link-row" data-ticket-link-row>
-        <div class="inline-link-field inline-link-field--with-delete">
-          <input class="field-input" name="jiraId" type="text" placeholder="DP-9999" />
-          <button class="button button--secondary button--sm" type="button" data-action="set-ticket-link">Link</button>
-          <button class="btn-icon" type="button" data-action="remove-ticket-link-row" title="Delete ticket">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 6l-1.4 14H6.4L5 6M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-          </button>
+        <div class="ticket-edit-related-field ticket-edit-related-field--id">
+          <label>Ticket ID</label>
+          <div class="inline-link-field inline-link-field--with-delete">
+            <input class="field-input" name="jiraId" type="text" placeholder="DP-9999" />
+            <button class="button button--secondary button--sm" type="button" data-action="set-ticket-link">Link</button>
+            <button class="btn-icon" type="button" data-action="remove-ticket-link-row" title="Delete ticket" aria-label="Delete ticket">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 6l-1.4 14H6.4L5 6M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+            </button>
+          </div>
         </div>
         <input name="existingTicketIndex" type="hidden" value="" />
         <input name="existingTicketId" type="hidden" value="" />
         <input name="jiraUrl" type="hidden" value="" />
-        <input class="field-input" name="storyPoints" type="number" min="0" step="0.5" value="" placeholder="Story points" />
-        <input class="field-input" name="notes" type="text" value="" placeholder="Notes" />
+        <div class="ticket-edit-secondary-grid">
+          <label class="ticket-edit-related-field ticket-edit-related-field--points">Story Points<input class="field-input" name="storyPoints" type="number" min="0" step="0.5" value="" placeholder="0" /></label>
+          <label class="ticket-edit-related-field ticket-edit-related-field--notes">Notes<input class="field-input" name="notes" type="text" value="" placeholder="Add a note (optional)" /></label>
+          <label class="ticket-bug-flag ticket-create-row__bug"><input type="checkbox" name="isBug" value="1" /> É bug</label>
+        </div>
         <p class="sprint-link-hint" data-link-preview="jiraUrl">Sem link</p>
       </div>
     `;
@@ -928,20 +945,28 @@ export function renderGlobalTicketEditModal(sprintIndex, ticketIndex, ticket, sp
               <p class="sprint-link-hint" data-link-preview="epicUrl">${escapeHtml(epicUrl || 'Sem link')}</p>
             </div>
 
-            <div class="form-group">
-              <label>Ticket ID</label>
-              <div class="inline-link-field inline-link-field--with-delete">
-                <input class="field-input" name="jiraId" type="text" value="${escapeHtml(ticket.jiraId || '')}" placeholder="DP-3333" />
-                <button class="button button--secondary button--sm" type="button" data-action="set-ticket-link">Link</button>
-                <button class="btn-icon" type="button" data-action="toggle-delete-sprint-ticket-in-form" data-sprint-index="${sprintIndex}" data-ticket-index="${ticketIndex}" title="Delete ticket">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 6l-1.4 14H6.4L5 6M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-                </button>
-              </div>
+            <div class="form-group ticket-primary-group">
+              <label>Main Ticket</label>
               <input name="pendingDelete" type="hidden" value="0" />
               <input name="jiraUrl" type="hidden" value="${escapeHtml(ticketUrl)}" />
-              <input class="field-input" name="mainStoryPoints" type="number" min="0" step="0.5" value="${escapeHtml(String(ticket.storyPoints || ''))}" placeholder="Story points" />
-              <input class="field-input" name="mainNotes" type="text" value="${escapeHtml(ticket.notes || ticket.desc || '')}" placeholder="Notes" />
-              <p class="sprint-link-hint" data-link-preview="jiraUrl">${escapeHtml(ticketUrl || 'Sem link')}</p>
+              <div class="ticket-primary-grid">
+                <div class="ticket-edit-related-field ticket-edit-related-field--id">
+                  <label>Ticket ID</label>
+                  <div class="inline-link-field inline-link-field--with-delete">
+                    <input class="field-input" name="jiraId" type="text" value="${escapeHtml(ticket.jiraId || '')}" placeholder="DP-3333" />
+                    <button class="button button--secondary button--sm" type="button" data-action="set-ticket-link">Link</button>
+                    <button class="btn-icon" type="button" data-action="toggle-delete-sprint-ticket-in-form" data-sprint-index="${sprintIndex}" data-ticket-index="${ticketIndex}" title="Delete ticket">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 6l-1.4 14H6.4L5 6M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="ticket-edit-secondary-grid">
+                  <label class="ticket-edit-related-field ticket-edit-related-field--points">Story Points<input class="field-input" name="mainStoryPoints" type="number" min="0" step="0.5" value="${escapeHtml(String(ticket.storyPoints || ''))}" placeholder="0" /></label>
+                  <label class="ticket-edit-related-field ticket-edit-related-field--notes">Notes<input class="field-input" name="mainNotes" type="text" value="${escapeHtml(getTicketNoteText(ticket))}" placeholder="Add a note (optional)" /></label>
+                  <label class="ticket-bug-flag ticket-create-row__bug"><input type="checkbox" name="mainIsBug" value="1" ${ticket.isBug === true ? 'checked' : ''} /> É bug</label>
+                </div>
+                <p class="sprint-link-hint" data-link-preview="jiraUrl">${escapeHtml(ticketUrl || 'Sem link')}</p>
+              </div>
             </div>
 
             <div class="form-group">
