@@ -619,10 +619,12 @@ function renderSprintTicket(sprintIndex, ticketIndex, ticket, sprintMembers, uiS
   const storyPointsLabel = formatStoryPointsDisplay(ticket.storyPoints);
   const ticketNotes = getTicketNoteText(ticket);
   const hasNotes = ticketNotes.length > 0;
+  const isBug = ticket.isBug === true;
   const indexLabel = `${ticketIndex + 1}->`;
 
   return `
-    <article class="sprint-ticket-card compact-ticket" style="--ticket-status-color:${statusColor};">
+    <article class="sprint-ticket-card compact-ticket ${isBug ? 'has-bug-badge' : ''}" style="--ticket-status-color:${statusColor};">
+      ${isBug ? `<span class="compact-ticket-bug-corner" title="Bug">${icon('bug')}</span>` : ''}
       <div class="compact-ticket-top">${jiraHref?`<a href="${escapeHtml(jiraHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ticketKey)}</a>`:`<span>${escapeHtml(ticketKey)}</span>`}<select aria-label="Status for ${escapeHtml(ticketLabel)}" class="status-select" name="status" data-status="${escapeHtml(String(ticket.status||'todo'))}" data-action="update-sprint-ticket-status" data-sprint-index="${sprintIndex}" data-ticket-index="${ticketIndex}">${renderTicketStatusOptions(ticket.status)}</select></div>
       <div class="compact-ticket-heading"><span class="compact-ticket-title">${escapeHtml(ticket.title||ticket.jiraId||'Untitled ticket')}</span><button class="btn-icon btn-icon--edit compact-ticket-edit" type="button" data-action="edit-sprint-ticket" data-sprint-index="${sprintIndex}" data-ticket-index="${ticketIndex}" title="Edit ticket" aria-label="Edit ${escapeHtml(ticketLabel)}">${icon('edit')}</button></div>
       <div class="compact-ticket-footer">${epicHref?`<a class="compact-epic" href="${escapeHtml(epicHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(epicTitle)}</a>`:`<span class="compact-epic">${escapeHtml(epicTitle)}</span>`}<span class="compact-points">${escapeHtml(storyPointsLabel||'0')} SP</span><span class="compact-ticket-order" aria-label="Ticket order">${[['up',ordering.canMoveUp],['down',ordering.canMoveDown]].map(([direction,enabled])=>`<button class="btn-icon" type="button" data-action="move-sprint-ticket" data-direction="${direction}" data-sprint-index="${sprintIndex}" data-ticket-index="${ticketIndex}" title="Move ticket ${direction}" aria-label="Move ${escapeHtml(ticketKey)} ${direction}" ${enabled?'':'disabled'}>${icon(direction)}</button>`).join('')}</span><button class="btn-icon" type="button" data-action="duplicate-sprint-ticket" data-sprint-index="${sprintIndex}" data-ticket-index="${ticketIndex}" title="Duplicate ticket to sprint" aria-label="Duplicate ${escapeHtml(ticketKey)}">${icon('copy')}</button><button class="btn-icon" type="button" data-action="remove-sprint-ticket" data-sprint-index="${sprintIndex}" data-ticket-index="${ticketIndex}" title="Delete ticket" aria-label="Delete ${escapeHtml(ticketKey)}">${icon('remove')}</button></div>
@@ -869,6 +871,7 @@ export function renderGlobalTicketEditModal(sprintIndex, ticketIndex, ticket, sp
       const relatedUrl = String(relatedTicket?.jiraUrl || '').trim();
       return `
         <div class="ticket-link-row" data-ticket-link-row>
+          <label class="ticket-edit-related-field ticket-edit-related-field--title">Title<input class="field-input" name="title" type="text" value="${escapeHtml(String(relatedTicket?.title || ''))}" placeholder="Ticket title" /></label>
           <div class="ticket-edit-related-field ticket-edit-related-field--id">
             <label>Ticket ID</label>
             <div class="inline-link-field inline-link-field--with-delete">
@@ -893,6 +896,7 @@ export function renderGlobalTicketEditModal(sprintIndex, ticketIndex, ticket, sp
     }).join('')
     : `
       <div class="ticket-link-row" data-ticket-link-row>
+        <label class="ticket-edit-related-field ticket-edit-related-field--title">Title<input class="field-input" name="title" type="text" value="" placeholder="Ticket title" /></label>
         <div class="ticket-edit-related-field ticket-edit-related-field--id">
           <label>Ticket ID</label>
           <div class="inline-link-field inline-link-field--with-delete">
@@ -950,6 +954,7 @@ export function renderGlobalTicketEditModal(sprintIndex, ticketIndex, ticket, sp
               <input name="pendingDelete" type="hidden" value="0" />
               <input name="jiraUrl" type="hidden" value="${escapeHtml(ticketUrl)}" />
               <div class="ticket-primary-grid">
+                <label class="ticket-edit-related-field ticket-edit-related-field--title">Title<input class="field-input" name="mainTitle" type="text" value="${escapeHtml(String(ticket.title || ''))}" placeholder="Ticket title" /></label>
                 <div class="ticket-edit-related-field ticket-edit-related-field--id">
                   <label>Ticket ID</label>
                   <div class="inline-link-field inline-link-field--with-delete">

@@ -1936,6 +1936,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
     if (!jiraId) return;
     const mainStoryPointsInput = form?.querySelector('input[name="mainStoryPoints"]');
     const mainNotesInput = form?.querySelector('input[name="mainNotes"]');
+    const mainTitleInput = form?.querySelector('input[name="mainTitle"]');
     const epicTitle = String(formData.get('epicTitle') || '').trim();
     const globalEpic = (getState().spEpics || []).find(epic => String(epic.title || '').trim() === epicTitle);
     const epicUrl = normalizeUrl(String(formData.get('epicUrl') || '')) || normalizeUrl(globalEpic?.url || '');
@@ -1960,6 +1961,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
       const mainJiraUrl = normalizeUrl(String(formData.get('jiraUrl') || ''));
       const mainStoryPoints = normalizeStoryPoints(mainStoryPointsInput instanceof HTMLInputElement ? mainStoryPointsInput.value : '');
       const notes = mainNotesInput instanceof HTMLInputElement ? String(mainNotesInput.value || '').trim() : '';
+      const mainTitle = mainTitleInput instanceof HTMLInputElement ? String(mainTitleInput.value || '').trim() : '';
       const mainIsBug = formData.get('mainIsBug') === '1';
 
       const oldTicketById = new Map(
@@ -1976,6 +1978,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
           jiraUrl: mainJiraUrl,
           storyPoints: mainStoryPoints,
           notes,
+          title: mainTitle,
           isBug: mainIsBug,
           existingTicketId: String(ticket?.id || '').trim(),
         },
@@ -1988,6 +1991,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
         const urlInput = row.querySelector('input[name="jiraUrl"]');
         const storyPointsInput = row.querySelector('input[name="storyPoints"]');
         const notesInput = row.querySelector('input[name="notes"]');
+        const titleInput = row.querySelector('input[name="title"]');
         const isBugInput = row.querySelector('input[name="isBug"]');
         const extraId = idInput instanceof HTMLInputElement ? String(idInput.value || '').trim() : '';
         if (!extraId || extraId === jiraId) return;
@@ -2004,6 +2008,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
           jiraUrl: urlInput instanceof HTMLInputElement ? normalizeUrl(String(urlInput.value || '')) : '',
           storyPoints: normalizeStoryPoints(storyPointsInput instanceof HTMLInputElement ? storyPointsInput.value : ''),
           notes: extraNotes,
+          title: titleInput instanceof HTMLInputElement ? String(titleInput.value || '').trim() : '',
           isBug: isBugInput instanceof HTMLInputElement && isBugInput.checked,
           existingTicketId,
         });
@@ -2015,7 +2020,7 @@ function handleClickAction(trigger, updateState, root, uiState, render, getState
         return {
           ...(reused || {}),
           id: ticketId,
-          title: reused?.title && reused.title !== reused.jiraId ? reused.title : row.jiraId,
+          title: row.title || (reused?.title && reused.title !== reused.jiraId ? reused.title : row.jiraId),
           jiraId: row.jiraId,
           epicId: '',
           jiraUrl: row.jiraUrl,
