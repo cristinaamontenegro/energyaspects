@@ -3452,8 +3452,6 @@ button {
 .member-progress { width:100%; margin:0 0 12px; flex:none; }
 .redesigned-shell .sprint-column__body { display:grid; align-content:start; gap:8px; min-height:160px; flex:1; padding:0; }
 .redesigned-shell .sprint-ticket-card { border:1px solid var(--line); background:transparent; border-radius:6px; padding:10px; box-shadow:none; }
-<<<<<<< Updated upstream
-=======
 .compact-ticket.has-bug-badge,
 .sprint-ticket-card.compact-ticket.has-bug-badge { position: relative; }
 .compact-ticket-bug-corner {
@@ -3478,7 +3476,6 @@ button {
   pointer-events: none;
 }
 .sprint-ticket-preview__bug .ui-icon { width: 13px; height: 13px; }
->>>>>>> Stashed changes
 .compact-ticket-top { display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:10px; color:var(--muted); }
 .compact-ticket-top>a { color:#b2bede; text-underline-offset:2px; overflow-wrap:anywhere; min-width:0; }
 .redesigned-shell .compact-ticket .status-select { width:auto; max-width:120px; min-height:24px; font-size:10px; padding:3px 5px; border-radius:14px; flex-shrink:0; text-align:center; text-align-last:center; }
