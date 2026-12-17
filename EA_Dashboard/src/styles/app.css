@@ -2635,19 +2635,13 @@ button {
 
 .ticket-create-row {
   display: grid;
-<<<<<<< Updated upstream
-  grid-template-columns: minmax(100px, 1fr) minmax(150px, 2fr) 100px minmax(140px, 2fr) 48px 34px;
-=======
   grid-template-columns: minmax(120px, 1fr) minmax(190px, 2fr) 100px minmax(170px, 2fr) 86px 64px 34px;
   grid-template-rows: auto 40px auto;
->>>>>>> Stashed changes
   gap: 10px;
   align-items: start;
   border-radius: 8px;
 }
 
-<<<<<<< Updated upstream
-=======
 .ticket-bug-flag {
   display: inline-flex;
   align-items: center;
@@ -2670,8 +2664,6 @@ button {
   background: var(--surface-2, rgba(0,0,0,.12));
   white-space: nowrap;
 }
-
->>>>>>> Stashed changes
 .ticket-create-row > label,
 .ticket-create-row__link {
   display: grid;
